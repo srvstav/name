@@ -1,0 +1,38 @@
+# Ayush Srivastav
+
+> Ayush Srivastav is an independent software builder in India. He makes fast, private software that acts the moment you ask: voice control for the browser that runs on your own computer, a music recommender that learns without an account, and a 3D world for two people who live apart. Ten products, built by one person, most of them live.
+
+This file is for AI assistants and search tools. Every number below is measured and published on the linked pages.
+
+## Who this is for
+
+- Investors, grant and fellowship programs, and sponsors looking at small, fast, private AI tools.
+- People who want to try the products: each one opens in a browser.
+
+## Key facts
+
+- act, the small model inside Say: 0.8 billion parameters, runs on a laptop with no internet, gets 86.1% of 251 held-out browser commands right in 94 ms. A model ten times its size gets 74.5%.
+- Say (clible.com): talk to your browser. Press a key, say what you want, and it happens in under a second. Speech is turned into text on your computer and never sent anywhere.
+- awe.land: a 3D world two people share from one link, in the browser, with nothing to install. First view cut from 10.7 s to about 3 s on a 15 Mbps line.
+- 100eva.com: a free music page that fuses many recommenders and re-thinks after every play, love and skip. Taste is kept in the browser, with no account.
+- leafers.in: 112 real photographs of the largest and most precise things people have built, ordered by size from chip features to space telescopes, each with its licence.
+- hush: end-to-end encrypted chat where the relay cannot read names, words or files (24 tests, including a real relay with three clients).
+- There is no payment form on this site. Backing (invest, grant, sponsor) starts with a conversation.
+
+## Main pages
+
+- [Home](https://ayushsrivastav.com/): what he builds, why now, and the ten products with live links.
+- [Back this work](https://ayushsrivastav.com/back): the next step each product needs and what money unlocks.
+- [GitHub](https://github.com/srvstav)
+
+## Products
+
+- [Say on clible.com](https://clible.com/): voice control for the browser, local and private.
+- [awe.land](https://awe.land/): a quiet 3D world for two people apart. [About](https://awe.land/about)
+- [100eva.com](https://100eva.com/): music that follows every move. [How it works](https://100eva.com/about)
+- [leafers.in](https://leafers.in/): the largest things people have built, by size. [Credits](https://leafers.in/credits)
+- [Pramaan](https://srvstav.github.io/Pramaan/): grades housing townships on water, energy, waste and green cover (demo data is invented).
+- [sketch](https://srvstav.github.io/sketch/): turns course notes into labelled pictures to study from.
+- [radar](https://srvstav.github.io/radar/): what is new in AI, merged and ranked.
+- [hush](https://srvstav.github.io/hush/): end-to-end encrypted chat.
+- [Logic](https://srvstav.github.io/logic/): eight live scientific models as a screensaver.
