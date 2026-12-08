@@ -1,15 +1,20 @@
 // Everything a visitor reads lives here. Edit freely — no layout code below this line depends on wording.
 
-export type Orbit = 0 | 1 | 2; // 0 = building, 1 = built, 2 = parked or idea
+export type Orbit = 0 | 1 | 2; // 0 = building now, 1 = live, 2 = live experiments
 export type Project = { id: string; name: string; line: string; body: string; status: string; orbit: Orbit; href?: string };
 
+// Only true numbers. Sources: the vault briefs and model cards (act v2 MODEL.md, duet log, hush tests).
 export const projects: Project[] = [
-  { id: 'say', name: 'Say', line: 'Talk to your browser.', body: 'Press a key, say what you want, and it happens. Under a second. Your voice stays on your computer.', status: 'Building v1', orbit: 0 },
-  { id: 'glassbox', name: 'glassbox', line: 'See what your AI agent sends.', body: 'A live window on everything your coding agent sends out. It stops secrets before they leave your machine.', status: 'Building', orbit: 0 },
-  { id: 'clible', name: 'Clible', line: 'A site you watch, not scroll.', body: 'The home for my products. One field of dots that changes shape and shows itself around.', status: 'Site built', orbit: 1 },
-  { id: 'nod', name: 'nod', line: 'You are not alone on this page.', body: 'A small badge that shows how many people are on the same page as you, and lets you nod to them. Nothing is saved.', status: 'Parked, working demo', orbit: 2 },
-  { id: 'roomy', name: 'Roomy', line: 'Get your disk back.', body: 'Finds old build folders and caches your tools can rebuild, and clears them safely.', status: 'Idea, parked', orbit: 2 },
-  { id: 'turn', name: 'turn', line: 'Know when it is your turn.', body: 'A QR code at the counter shows your place in line, live, on your phone. No app.', status: 'Idea', orbit: 2 },
+  { id: 'say', name: 'Say', line: 'Talk to your browser.', body: 'Press a key, say what you want, and it happens in under a second. Your voice never leaves your computer.', status: 'Live on clible.com', orbit: 0, href: 'https://clible.com' },
+  { id: 'act', name: 'act', line: 'The small model inside Say.', body: '0.8 billion parameters, running on a laptop with no internet. 86.1% right on 251 held-out commands, against 74.5% for a model ten times its size. Answers in 94 ms.', status: 'Powers Say', orbit: 0 },
+  { id: 'eva', name: '100eva', line: 'The songs you will love next.', body: 'Fuses what many big recommenders say, then re-thinks after every skip, love and jump. Your taste is learned in the browser, with no account.', status: 'Live', orbit: 0, href: 'https://100eva.com' },
+  { id: 'duet', name: 'awe.land', line: 'A world for two people apart.', body: 'One link opens a 3D world two people share, in the browser, with no install. You hear each other and the same music at the same moment. First view cut from 10.7 s to about 3 s on a 15 Mbps line.', status: 'Live', orbit: 1, href: 'https://awe.land' },
+  { id: 'pramaan', name: 'Pramaan', line: 'A grade for every township.', body: 'Grades housing townships each quarter on water, energy, waste and green cover, from bills checked against bank statements and satellite images. Demo data is invented.', status: 'Live demo', orbit: 1, href: 'https://srvstav.github.io/Pramaan/' },
+  { id: 'leafers', name: 'leafers.in', line: 'The greatest things people built.', body: '112 real photographs of machines and structures, ordered by scale from 10⁻¹⁰ m to 10²⁶ m, each with its licence.', status: 'Live', orbit: 1, href: 'https://leafers.in' },
+  { id: 'sketch', name: 'sketch', line: 'Study with pictures.', body: 'Paste your course notes and get labelled pictures of the main ideas, then practise filling in the labels.', status: 'Live', orbit: 1, href: 'https://srvstav.github.io/sketch/' },
+  { id: 'radar', name: 'radar', line: 'What is new in AI, ranked.', body: 'Reads the labs, papers and forums, merges the same story seen in many places, and ranks it by how useful it is today.', status: 'Live demo', orbit: 2, href: 'https://srvstav.github.io/radar/' },
+  { id: 'hush', name: 'hush', line: 'Chat where the server is the enemy.', body: 'End-to-end encrypted rooms opened by a passphrase. The relay cannot read names, words or files. 24 tests, including a real relay with three clients.', status: 'Live demo', orbit: 2, href: 'https://srvstav.github.io/hush/' },
+  { id: 'logic', name: 'Logic', line: 'Science as a screensaver.', body: 'Eight live scientific models on a spare screen: light bent by a black hole, a fluid shedding vortices, DNA from its X-ray structure.', status: 'Live', orbit: 2, href: 'https://srvstav.github.io/logic/' },
 ];
 
 export const principles = [
@@ -19,8 +24,8 @@ export const principles = [
   { title: 'One thing, done well.', body: 'Small tools, finished properly.' },
 ];
 
-// TODO(debt): placeholder address carried over from the old site — replace with the real one before deploy.
-export const contact = { email: 'hello@ayushsrivastav.com', github: 'https://github.com/srvstav' };
+// TODO(debt): hello@ has no MX record yet; the owner must turn on Cloudflare Email Routing for it.
+export const contact = { email: 'hello@ayushsrivastav.com', github: 'https://github.com/srvstav', back: '/back' };
 
 /** Intro beats. Captions are short facts; the dots draw the thing. */
 export const beats = [

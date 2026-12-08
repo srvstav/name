@@ -31,7 +31,7 @@ export function createOrbit(svg: SVGSVGElement, card: HTMLElement, legend: HTMLE
     return { p, g, a: (k / count) * Math.PI * 2 + p.orbit * .9, w: .32 * (RX[0] / RX[p.orbit]) ** 1.5, inFront: true };
   });
 
-  legend.innerHTML = projects.map((p) => `<li data-id="${p.id}"><b>${esc(p.name)}</b> ${esc(p.line)} <span>${esc(p.status)}</span></li>`).join('');
+  legend.innerHTML = projects.map((p) => `<li data-id="${p.id}">${p.href ? `<a href="${esc(p.href)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b> ↗</a>` : `<b>${esc(p.name)}</b>`} ${esc(p.line)} <span>${esc(p.status)}</span></li>`).join('');
 
   let speed = 1, target = 1, active: (typeof sats)[number] | null = null, visible = false;
   const show = (s: (typeof sats)[number] | null) => {

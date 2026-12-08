@@ -138,6 +138,16 @@ body.has-reticle .hero { cursor: none; }
 .marvel__write input::placeholder { color: #57554f; }
 .marvel__hint { margin: 2px 0 0; color: #6f6c66; font-size: 10px; }
 
+/* ---------- thesis ---------- */
+.thesis .words:last-of-type { margin-bottom: 10vh; }
+.thesis__back { color: var(--color-mute); margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.thesis__back a, .hud__back, .foot a { color: var(--color-gold); }
+.thesis__back a { border-bottom: 1px solid var(--color-gold); padding-bottom: 2px; }
+.file__link { margin-top: 18px; align-self: flex-start; color: var(--color-gold); border-bottom: 1px solid var(--color-gold-dim); padding-bottom: 2px; position: relative; z-index: 1; }
+.file__link:hover { border-color: var(--color-gold); }
+.orbit__legend a b { border-bottom: 1px solid var(--color-gold-dim); }
+.orbit__legend a:hover b { color: var(--color-gold); }
+
 /* ---------- distance ---------- */
 .distance { min-height: 170vh; }
 .distance__num { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-weight: 500; font-size: clamp(2.6rem, 9.5vw, 10.5rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -246,6 +256,7 @@ body.has-reticle .hero { cursor: none; }
   .hud__clock { display: none; }
   .hud { grid-template-columns: auto 1fr; }
   .hud__nav { justify-self: end; gap: 16px; }
+  .hud__nav a[href="#how"] { display: none; }
   .dock { gap: 12px; }
   .dock__voyager { display: none; }
   .pilot__text { min-width: 0; }

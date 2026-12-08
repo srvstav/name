@@ -42,6 +42,7 @@ $('#filesTrack').innerHTML = projects.map((p, i) => `
     <h3 class="file__name">${esc(p.name)}</h3>
     <p class="file__line">${esc(p.line)}</p>
     <p class="file__body">${esc(p.body)}</p>
+    ${p.href ? `<a class="file__link mono" href="${esc(p.href)}" target="_blank" rel="noopener">Open ${esc(p.href.replace(/^https:\/\/|\/$/g, ''))} ↗</a>` : ''}
     <span class="file__ghost" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
   </article>`).join('');
 $('#howList').innerHTML = principles.map((p, i) => `
@@ -354,6 +355,18 @@ const cues: Cue[] = [
     },
   },
   {
+    id: 'thesis', label: 'Why', section: sec('thesis'),
+    perform: async (c) => {
+      const s = sec('thesis');
+      c.lock(null); await c.glide(topOf(s) - innerHeight * .08); if (!c.ok()) return;
+      for (const w of $$('.words', s)) {
+        c.lock(w, 'Reading'); await c.glide(topOf(w) + w.offsetHeight - innerHeight * .5, 650); if (!c.ok()) return;
+        await c.wait(700); if (!c.ok()) return;
+      }
+      const back = $('.thesis__back'); c.lock(back, 'Lock · back this'); await c.wait(1200);
+    },
+  },
+  {
     id: 'distance', label: 'Far', section: sec('distance'),
     perform: async (c) => {
       const s = sec('distance');
@@ -382,7 +395,7 @@ const cues: Cue[] = [
     id: 'orbit', label: 'Orbit', section: sec('orbit'),
     perform: async (c) => {
       c.lock(null); await c.glide(topOf($('.orbit__stage')) - innerHeight * .2); if (!c.ok()) return;
-      for (const id of ['say', 'glassbox', 'clible']) {
+      for (const id of ['say', 'act', 'duet']) {
         const el = orbit.el(id); if (!el) continue;
         orbit.show(id); c.lock(el, `Lock · ${projects.find((p) => p.id === id)?.name}`);
         await c.wait(1500); if (!c.ok()) { orbit.show(null); return; }
@@ -487,7 +500,7 @@ const firstGesture = () => {
 ['pointerdown', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, firstGesture, { capture: true, passive: true }));
 if (store.get('as-sound') !== 'off') startSound(); // autoplay attempt; silently refused without a gesture
 // each chapter has its own loudness: the music swells for "Home" and steps back for reading
-const MOOD: Record<string, number> = { hero: .5, distance: .4, pale: .9, orbit: .45, files: .42, how: .38, contact: .55 };
+const MOOD: Record<string, number> = { hero: .5, thesis: .4, distance: .4, pale: .9, orbit: .45, files: .42, how: .38, contact: .55 };
 $$('[data-cue]').forEach((sct) => ScrollTrigger.create({ trigger: sct, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { if (st.isActive) score.setMood(MOOD[sct.dataset.cue ?? ''] ?? .45); } }));
 
 // ---------- instrument mode: Shift + A ----------
