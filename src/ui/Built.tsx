@@ -138,7 +138,7 @@ function Card({ work, index, isDragging }: { work: Work; index: number; isDraggi
   const ry = useSpring(useTransform(px, [0, 1], [-4.5, 4.5]), { stiffness: 220, damping: 22 });
   const glare = useTransform([px, py], ([x, y]: number[]) => `radial-gradient(420px circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,.55), transparent 55%)`);
 
-  const [near, setNear] = useState(index < 2);
+  const [near, setNear] = useState(index < 1);
   const [visible, setVisible] = useState(false);
   const still = work.id === 'scale' || work.id === 'leafers';
   useEffect(() => {
@@ -146,9 +146,9 @@ function Card({ work, index, isDragging }: { work: Work; index: number; isDraggi
     if (!card) return;
     const nearby = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setNear(true); nearby.disconnect(); }
-    }, {rootMargin:'160px 280px'});
+    }, {rootMargin:'100px 180px'});
     const viewport = new IntersectionObserver(([e]) => setVisible(e.intersectionRatio >= .10), {threshold:[0,.10]});
-    if (index >= 2) nearby.observe(card);
+    if (index >= 1) nearby.observe(card);
     viewport.observe(card);
     return () => { nearby.disconnect(); viewport.disconnect(); };
   }, [index]);
@@ -220,7 +220,7 @@ function Card({ work, index, isDragging }: { work: Work; index: number; isDraggi
   return (
     <motion.div className="card-slot" role="listitem"
 >
-      <motion.button ref={ref} data-project={work.id} layoutId={`card-${work.id}`} className={`card${work.ink === 'light' ? ' is-light' : ''}`}
+      <motion.button ref={ref} data-project={work.id} data-near={near || undefined} layoutId={`card-${work.id}`} className={`card${work.ink === 'light' ? ' is-light' : ''}`}
         style={{ background: work.tint, rotateX: rx, rotateY: ry, opacity: isOpen ? 0 : 1 }}
         animate={{ scale: lifted ? 1.035 : 1, boxShadow: lifted ? 'var(--shadow-lift)' : 'var(--shadow-card)' }}
         whileTap={{ scale: lifted ? 1.02 : 0.97 }}
@@ -230,8 +230,16 @@ function Card({ work, index, isDragging }: { work: Work; index: number; isDraggi
         onFocus={e => { if (e.currentTarget.matches(':focus-visible')) hint(work); }} onBlur={cancelHint} aria-label={`${work.name}: ${work.line} Open details`}>
         {work.clip ? (
           <motion.div layoutId={`media-${work.id}`} className="card__media">
-            {still ? near && <img className={visible && !openId ? 'tour moving' : 'tour'} alt="" decoding="async" fetchPriority="low" draggable={false} src={'/clips/' + work.clip + '.webp'} /> :
-              <video ref={video} poster={near ? '/clips/' + work.clip + '.webp' : undefined} muted playsInline loop preload="none" aria-hidden="true" />}
+            {still ? near && <img className={visible && !openId ? 'tour moving' : 'tour'} alt="" decoding="async" loading="lazy" fetchPriority="low"
+                srcSet={work.id === 'leafers' ? '/clips/villa-400.webp 400w, /clips/villa.webp 768w' : undefined}
+                sizes="(max-width: 720px) 78vw, 352px" draggable={false} src={'/clips/' + work.clip + '.webp'} /> :
+              <>
+                {near && <img alt="" draggable={false} decoding="async" fetchPriority="low" loading="lazy"
+                  srcSet={work.id === 'say' ? '/clips/say-400.webp 400w, /clips/say.webp 800w' : undefined}
+                  sizes="(max-width: 720px) 78vw, 352px" src={'/clips/' + work.clip + '.webp'} />}
+                <video ref={video} muted playsInline loop preload="none" aria-hidden="true"
+                  onPlaying={e => e.currentTarget.classList.add('playing')} />
+              </>}
           </motion.div>
         ) : work.figure ? (
           <motion.div layoutId={`media-${work.id}`} className="card__figure"><b>{work.figure.value}</b><span>{work.figure.label}</span></motion.div>
