@@ -386,7 +386,7 @@ body { font-weight: 500; }
   .hero__intro { margin: 0; max-width: 28ch; }
 }
 
-[data-project="duet"].card,[data-project="duet"].sheet {background:#fff3f8 url('/clips/gingham.webp') center / cover !important}
+[data-project="duet"].card[data-near],[data-project="duet"].sheet {background:#fff3f8 url('/clips/gingham.webp') center / cover !important}
 .card[data-project="scale"] .card__name {font-size:clamp(26px,2.25vw,32px);line-height:1}
 .card__media .tour {height:auto;min-height:100%;object-position:center top;animation:tour 9s ease-in-out infinite alternate paused}
 .card[data-project="leafers"] .tour {animation-name:lake}
@@ -401,3 +401,6 @@ body { font-weight: 500; }
 .sheet__media .direct{position:absolute;bottom:1rem;left:1rem;background:white;padding:.75rem 1rem;color:black;border-radius:999px}
 
 .paper-grain{position:fixed;inset:0;z-index:60;pointer-events:none;background:url(/clips/grain.webp) repeat;opacity:.028}
+
+.card__media video{opacity:0;transition:opacity .12s ease}
+.card__media video.playing{opacity:1}
