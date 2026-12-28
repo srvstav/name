@@ -1,48 +1,53 @@
-// Smoke test: boots the built site; checks intro beats, autopilot engage → takeover → resume, sections, mobile.
-import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-const PORT = 4319, URL = `http://localhost:${PORT}/`;
-const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 2500));
-const shots = process.env.SHOTS !== '0';
-const fail = (m) => { console.error('FAIL:', m); srv.kill(); process.exit(1); };
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const errs = [];
-const watch = (p, tag) => { p.on('pageerror', (e) => errs.push(`${tag}: ${e.message}`)); p.on('console', (m) => m.type() === 'error' && errs.push(`${tag}: ${m.text()}`)); };
-try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  watch(page, 'desktop');
-  await page.goto(URL);
-  for (const [ms, name] of [[2600, '01-huddle'], [3000, '02-webb'], [3100, '03-voyager'], [2900, '04-chip'], [2500, '05-people'], [2600, '06-name']]) {
-    await page.waitForTimeout(ms); if (shots) await page.screenshot({ path: `test/${name}.png` });
-  }
-  await page.waitForTimeout(2500);
-  if (!(await page.evaluate(() => window.__site.introDone))) fail('intro did not finish on its own');
-  if (shots) await page.screenshot({ path: 'test/07-hero.png' });
-  await page.waitForTimeout(2500);
-  if ((await page.evaluate(() => window.__site.pilot.state)) !== 'flying') fail('autopilot did not engage after intro');
-  await page.waitForTimeout(9000);
-  const y1 = await page.evaluate(() => scrollY);
-  if (y1 < 200) fail('autopilot did not travel: ' + y1);
-  if (shots) await page.screenshot({ path: 'test/08-pilot.png' });
-  await page.mouse.wheel(0, 300); await page.waitForTimeout(300);
-  if ((await page.evaluate(() => window.__site.pilot.state)) !== 'paused') fail('wheel did not hand control back');
-  await page.waitForTimeout(6800);
-  if ((await page.evaluate(() => window.__site.pilot.state)) !== 'flying') fail('autopilot did not resume after pause');
-  await page.mouse.wheel(0, 100); // take over again for section screenshots
-  for (const [sel, f] of [['#distance', '09-distance'], ['#work', '10-orbit'], ['#files', '11-files'], ['#how', '12-how'], ['#contact', '13-contact']]) {
-    await page.evaluate((s) => { window.__site.pilot.toggle(); if (window.__site.pilot.state !== 'off') window.__site.pilot.toggle(); window.__site.lenis.scrollTo(s, { immediate: true, offset: s === '#files' ? 900 : 0 }); }, sel);
-    await page.waitForTimeout(1600);
-    if (shots) await page.screenshot({ path: `test/${f}.png` });
-  }
-  const m = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  watch(m, 'mobile');
-  await m.goto(URL); await m.waitForTimeout(6000);
-  if (shots) await m.screenshot({ path: 'test/14-mobile-intro.png' });
-  await m.keyboard.press('Enter'); await m.waitForTimeout(2500);
-  if (shots) await m.screenshot({ path: 'test/15-mobile-hero.png' });
-  if (await m.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('horizontal scroll on mobile');
-  const real = errs.filter((e) => !/fonts\.g|net::ERR|GPU stall/.test(e));
-  if (real.length) fail(real.join('\n'));
-  console.log('PASS: intro beats, autopilot engage/yield/resume, sections, mobile');
-} finally { await browser.close(); srv.kill(); }
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import assert from 'node:assert/strict';
+const server = process.env.URL ? null : await preview({preview:{host:'127.0.0.1',port:0}});
+const origin=process.env.URL || 'http://127.0.0.1:'+server.httpServer.address().port;
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined, args:['--no-sandbox']});
+const names=['Say','Leafers','awe.land','100eva','Logic','Pramaan','Engineering Scale','Earth','sketch','radar','hush','act'];
+try{
+for(const width of [390,1440]){
+ const p=await b.newPage({viewport:{width,height:width===390?844:960},isMobile:width===390,hasTouch:width===390});
+ const errors=[],requests=[];
+ p.setDefaultTimeout(6500);
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('request',r=>requests.push(r.url()));
+ if(!process.env.URL)await p.route('**/*',async r=>{
+    const u=r.request().url();
+    if(u.startsWith(origin))return r.continue();
+    if(r.request().resourceType()==='document'){await new Promise(resolve=>setTimeout(resolve,450));return r.fulfill({contentType:'text/html',body:'<h1>Embedded</h1>'})}
+    return r.abort();
+ });
+ await p.goto(origin,{waitUntil:'load',timeout:40000});
+ await p.waitForSelector('.hero__name');
+ assert.deepEqual(await p.locator('.card__name').allTextContents(),names);
+ assert.equal(await p.locator('.orbit,.orbit__time').count(),0);
+ assert.equal(await p.locator('.seen-dots button').count(),12);
+ await p.waitForTimeout(950);
+ const view=async()=>p.evaluate(()=>({width:document.documentElement.scrollWidth,signature:document.querySelector('h1').getBoundingClientRect().toJSON(),paint:performance.getEntriesByType('paint').map(e=>[e.name,e.startTime]),video:[...document.querySelectorAll('video')].filter(e=>e.src).map(e=>[e.src,e.videoWidth,e.currentTime,e.error?.code])}));
+ const state=await view();console.log(width,JSON.stringify(state));assert(state.width<=width+1);
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+width+'.jpg'});
+ const rail=p.locator('.rail');
+ await rail.evaluate(e=>e.scrollIntoView({block:'center'}));
+ await p.waitForTimeout(900);
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+width+'rail.jpg'});
+ for(const i of process.env.URL?[1,6]:[1,6,2,0,3,4,5,7,8,9,10,11]){
+   const c=p.locator('.card').nth(i);await c.evaluate(e=>e.scrollIntoView({inline:'center',block:'center',behavior:'instant'}));
+   await p.waitForTimeout(260);
+   if(width===1440&&i===1){await c.hover();await p.waitForTimeout(380)}
+   await c.click({timeout:6000});
+   const dialog=p.getByRole('dialog');await dialog.waitFor();
+   assert.equal(await dialog.locator('h2').innerText(),names[i]);
+   if(i===7)assert.equal(await dialog.locator('video').count(),1);
+   if(i!==11 && i!==7){
+    await dialog.locator('.embed.ready').waitFor({timeout:25000});
+    assert.equal(await p.locator('iframe').count(),1);
+    if(i===6)assert.equal(await dialog.frameLocator('iframe').locator('h1').textContent(),'Engineering Scale');
+    if(i===1&&!process.env.URL)assert.equal(requests.filter(u=>u==='https://leafers.in/').length,1);
+   }
+   await dialog.locator('.sheet__close').click();await dialog.waitFor({state:'detached'});
+ }
+ console.log('errors',errors.slice(0,3));assert.deepEqual(errors,[]);
+ await p.close();console.log(width,'passed');
+}
+}finally{await b.close();await server?.close()}
