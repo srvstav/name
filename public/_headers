@@ -1,0 +1,12 @@
+# Cloudflare static-asset headers (the Worker "july3" serves dist/ as assets; wrangler reads this file, it is not uploaded).
+# scripts/prerender.mjs appends a "/" block with Link headers for the home page's critical files (used for 103 Early Hints).
+
+# Vite output: content-hashed names, safe to keep forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and work clips are not hashed: a month fresh, revalidated in the background for a week after.
+/fonts/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+/clips/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
