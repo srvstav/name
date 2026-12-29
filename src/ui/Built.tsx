@@ -122,7 +122,7 @@ function Arrow({ dir }: { dir: 1 | -1 }) {
 }
 
 // Start just before the first visible interaction in each real recording.
-const cue: Record<string, number> = {eva: 5.12, pramaan: 5.18, radar: 4.9, sketch: 5.94, two: 2.55, hush: 5.66, logic: 1.92};
+const cue: Record<string, number> = {eva: 5.12, pramaan: 5.18, radar: 4.9, sketch: 5.94, hush: 5.66, logic: 1.92};
 
 function Card({ work, index, isDragging }: { work: Work; index: number; isDragging: () => boolean }) {
   const { open, openId } = useSite();

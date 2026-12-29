@@ -64,13 +64,7 @@ export const works: Work[] = [
     id: 'scale', name: 'Engineering Scale', line: 'The largest machines people have built, by size.',
     body: ['112 real photographs, ordered by scale, from features on a chip to space telescopes.', 'Every photo shows its licence and who took it.'],
     status: 'Live', made: 'JavaScript, sharp for the images', year: '2026',
-    url: '/engineering-scale/', urlLabel: 'Explore Engineering Scale', clip: 'scale', tint: '#5798D7', ink: 'dark',
-  },
-  {
-    id: 'two', name: 'Earth', line: 'A photographic atlas of places.',
-    body: ['Places on Earth, one photograph at a time, each with its credit.', 'This recording shows the private atlas that inspired Leafers.'],
-    status: 'Demo', made: 'Python build, static pages, liquidGL', year: '2026',
-    clip: 'two', tint: '#B9C255', ink: 'dark',
+    url: '/engineering-scale/', urlLabel: 'Explore Engineering Scale', clip: 'scale', tint: '#d6efc4', ink: 'dark',
   },
   {
     id: 'sketch', name: 'sketch', line: 'Turns course notes into pictures you can study from.',

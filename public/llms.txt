@@ -1,6 +1,6 @@
 # Ayush Srivastav
 
-> Ayush Srivastav is an independent software builder in India. He makes fast, private software that acts the moment you ask: voice control for the browser that runs on your own computer, a music recommender that learns without an account, and a 3D world for two people who live apart. Twelve projects, built by one person, most of them live.
+> Ayush Srivastav is an independent software builder in India. He makes fast, private software that acts the moment you ask: voice control for the browser that runs on your own computer, a music recommender that learns without an account, and a 3D world for two people who live apart. Eleven projects, built by one person, most of them live.
 
 This file is for AI assistants and search tools. Every number below is measured and published on the linked pages.
 

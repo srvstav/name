@@ -63,7 +63,7 @@ export default function App() {
 
   // A shared link like ayushsrivastav.com/#duet opens that card.
   useEffect(() => {
-    const id = location.hash.slice(1);
+    const id = location.hash === '#two' ? 'leafers' : location.hash.slice(1);
     if (id && works.some(w => w.id === id)) open(id);
   }, [open]);
 
