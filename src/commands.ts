@@ -12,11 +12,11 @@ export type Intent =
 const aliases: Record<string, string[]> = {
   say: ['say', 'clible', 'voice', 'extension', 'speak'],
   act: ['act', 'model', 'small model', 'ai model'],
-  duet: ['awe', 'awe.land', 'aweland', 'duet', 'world', 'couple', 'couples', '3d'],
-  eva: ['eva', '100eva', 'music', 'songs', 'song', 'recommend'],
+  duet: ['awe', 'awe.land', 'awe dot land', 'aweland', 'duet', 'world', 'couple', 'couples', '3d'],
+  eva: ['eva', '100eva', '100 eva', 'music', 'songs', 'song', 'recommend'],
   pramaan: ['pramaan', 'township', 'housing', 'grade'],
   leafers: ['leafers', 'travel', 'stays', 'tables', 'earth', 'atlas', 'places', 'photos', 'photographs'],
-  scale: ['engineering', 'scale', 'tera-marvel', 'machines', 'biggest', 'largest'],
+  scale: ['engineering', 'scale', 'tera-marvel', 'tera marvel', 'machines', 'biggest', 'largest'],
   sketch: ['sketch', 'notes', 'study', 'studying', 'exam'],
   radar: ['radar', 'ai news'],
   hush: ['hush', 'chat', 'encrypted', 'secret'],
@@ -30,7 +30,7 @@ export function understand(raw: string): Intent {
   if (!s) return { kind: 'unknown' };
   if (has(s, ['close', 'dismiss', 'go back', 'back out', 'exit'])) return { kind: 'close' };
   if (has(s, ['help', 'what can you do', 'what can i say', 'commands'])) return { kind: 'help' };
-  if (has(s, ['github', 'code', 'repos', 'repositories'])) return { kind: 'link', href: 'https://github.com/srvstav' };
+  if (has(s, ['github', 'git hub', 'code', 'repos', 'repositories'])) return { kind: 'link', href: 'https://github.com/srvstav' };
   if (has(s, ['email', 'mail', 'contact', 'write', 'hire', 'talk to'])) return { kind: 'go', to: 'write' };
   if (has(s, ['working on', 'now', 'current', 'next', 'building'])) return { kind: 'go', to: 'now' };
   for (const [id, words] of Object.entries(aliases)) if (has(s, words)) return { kind: 'open', id };
