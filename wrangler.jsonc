@@ -5,6 +5,7 @@
   "compatibility_date": "2026-10-12",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    // An address that does not exist answers 404 with public/404.html, not the home page.
+    "not_found_handling": "404-page"
   }
 }
