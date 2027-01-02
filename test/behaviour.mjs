@@ -22,10 +22,12 @@ async function visit(init) {
 
 const tests = {
   async 'resting on a card fetches the picture its sheet opens on'() {
-    const page = await visit();
+    // The browser's own guess at the network varies by machine, and a slow guess rightly turns this off.
+    const page = await visit(() => Object.defineProperty(navigator, 'connection', { value: { saveData: false, effectiveType: '4g' } }));
     await page.show('leafers');
+    const fetched = page.waitForRequest(/villa(-hd)?\.webp/).catch(() => {});
     await page.card('leafers').hover();
-    await page.waitForTimeout(400);
+    await fetched;
     const early = page.seen.filter(u => /villa(-hd)?\.webp/.test(u));
     await page.card('leafers').click();
     await page.waitForFunction(() => document.querySelector('.sheet-poster')?.naturalWidth);
