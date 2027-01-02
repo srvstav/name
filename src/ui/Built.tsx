@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { animate, motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { works, type Work } from '../content';
 import { useSite } from '../App';
@@ -13,7 +13,7 @@ export default function Built() {
   const rail = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
-  const { seen } = useSite();
+  const { seen, open, openId } = useSite();
 
   const update = () => {
     const r = rail.current; if (!r) return;
@@ -52,6 +52,7 @@ export default function Built() {
 
   // Mouse drag with momentum and rubber-band edges. Touch uses the phone's own scrolling.
   const drag = useRef<{ x: number; left: number; t: number; v: number; moved: boolean } | null>(null);
+  const isDragging = useCallback(() => !!drag.current?.moved, []);
   const onDown = (e: RPointerEvent) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag.current = { x: e.clientX, left: rail.current!.scrollLeft, t: performance.now(), v: 0, moved: false };
@@ -103,7 +104,7 @@ export default function Built() {
       <div className="rail" ref={rail} onPointerDown={onDown} onScroll={onRailScroll} role="list"
         onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } }}>
         <div className="rail__track" ref={track}>
-          {works.map((w, i) => <Card key={w.id} work={w} index={i} isDragging={() => !!drag.current?.moved} />)}
+          {works.map((w, i) => <Card key={w.id} work={w} index={i} open={open} openId={openId} isDragging={isDragging} />)}
         </div>
       </div>
       <div className="seen-dots" role="group" aria-label="Go to a project">
@@ -124,8 +125,11 @@ function Arrow({ dir }: { dir: 1 | -1 }) {
 // Start just before the first visible interaction in each real recording.
 const cue: Record<string, number> = {eva: 5.12, pramaan: 5.18, radar: 4.9, sketch: 5.94, hush: 5.66, logic: 1.92};
 
-function Card({ work, index, isDragging }: { work: Work; index: number; isDragging: () => boolean }) {
-  const { open, openId } = useSite();
+// Kept out of the site context on purpose: every render of a shared-layout card makes Motion measure it again,
+// so cards must not render when only the section or the current dot has changed.
+const Card = memo(function Card({ work, index, open, openId, isDragging }: {
+  work: Work; index: number; open: (id: string) => void; openId: string | null; isDragging: () => boolean;
+}) {
   const ref = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [lifted, setLifted] = useState(false);
@@ -256,4 +260,4 @@ function Card({ work, index, isDragging }: { work: Work; index: number; isDraggi
       </motion.button>
     </motion.div>
   );
-}
+});

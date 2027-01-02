@@ -10,9 +10,30 @@ let cached: Page | undefined;
 let expiry = 0;
 const origins = new Set<string>();
 let intent = 0;
+let rest = 0;
 let started = false;
 let predicted = false;
-let showing = false;
+let showing = 0; // open sheets: during a switch the old one is still leaving when the new one arrives
+
+/** The picture a sheet opens on. Shared, so the one fetched early is exactly the one the sheet asks for. */
+export const poster = (work: Work) => ({
+  src: `/clips/${work.clip}.webp`,
+  srcSet: work.id === 'leafers' ? '/clips/villa.webp 768w, /clips/villa-hd.webp 2048w' : undefined,
+  sizes: '(max-width:1120px) 100vw, 1120px',
+});
+const posters = new Map<string, HTMLImageElement>();
+/** Fetches and decodes that picture while the visitor is still deciding, once per project. */
+function warmPoster(work: Work) {
+  if (!work.clip || posters.has(work.id)) return;
+  const { src, srcSet, sizes } = poster(work), img = new Image();
+  posters.set(work.id, img);
+  img.onerror = () => posters.delete(work.id); // try again next time
+  img.sizes = sizes;
+  if (srcSet) img.srcset = srcSet;
+  img.src = src;
+  img.decode().catch(() => {});
+}
+
 export function evict() {
   clearTimeout(intent);
   clearTimeout(expiry);
@@ -31,11 +52,11 @@ function create(work: Work): Page {
   return page;
 }
 
-export function cancelHint() { clearTimeout(intent); }
+export function cancelHint() { clearTimeout(intent); clearTimeout(rest); }
 export function hint(work: Work, delay = 120, speculative = false) {
   if (speculative && (predicted || cached)) return;
   cancelHint();
-  if (!work.url || showing || document.hidden || economical() || cached?.id === work.id) return;
+  if (!work.url || showing || document.hidden || economical()) return;
   const origin = new URL(work.url, location.href).origin;
   if (origin !== location.origin && !origins.has(origin)) {
     origins.add(origin);
@@ -43,6 +64,9 @@ export function hint(work: Work, delay = 120, speculative = false) {
     l.rel = 'preconnect'; l.href = origin;
     document.head.append(l);
   }
+  // A short rest, so a pointer passing over the row fetches nothing. The speculative guess keeps to the page itself.
+  if (!speculative) rest = window.setTimeout(warmPoster, Math.min(delay, 80), work);
+  if (cached?.id === work.id) return; // its page is already prepared; the picture above may not be
   if (!('moveBefore' in Element.prototype) || document.readyState !== 'complete') return;
   intent = window.setTimeout(() => {
     if (document.hidden || showing || economical()) return;
@@ -63,7 +87,7 @@ export function hint(work: Work, delay = 120, speculative = false) {
 }
 
 export function attach(host: HTMLDivElement, work: Work, show: () => void) {
-  showing = true;
+  showing++;
   let page = cached?.id === work.id ? cached : undefined;
   if (page) cached = undefined;
   evict();
@@ -83,7 +107,7 @@ export function attach(host: HTMLDivElement, work: Work, show: () => void) {
   };
   if (page.ready) reveal(); else f.addEventListener('load', reveal, {once:true});
   return () => {
-    showing = false;
+    showing--;
     cancelAnimationFrame(raf);
     f.removeEventListener('load', reveal);
     f.remove();

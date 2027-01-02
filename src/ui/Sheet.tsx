@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useDragControls, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react';
-import { attach } from '../preview';
+import { attach, poster } from '../preview';
 import { works } from '../content';
 import { useSite } from '../App';
 import { spring } from '../motion';
-import { glassify } from '../liquid';
 
 // A card grows into this sheet. Pull it down (from the picture or the grabber) to put it back.
 // "Try it here" runs the real site inside the sheet, so you can use it without leaving.
@@ -38,20 +37,9 @@ export default function Sheet({ id }: { id: string }) {
 
   // Focus moves into the sheet and comes back to the card when it closes.
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>('.sheet__close')?.focus({ preventScroll: true });
-    return () => before?.focus?.({ preventScroll: true });
-  }, []);
-
-  // Liquid glass on the buttons that sit over the moving picture.
-  useEffect(() => {
-    let undo = () => {};
-    let alive = true;
-    const t = setTimeout(() => {
-      if (ref.current && !trying) glassify(ref.current, `#sheet-media-${id}`).then(u => { if (alive) undo = u; else u(); });
-    }, 650); // after the sheet has settled, so the snapshot is of the final layout
-    return () => { alive = false; clearTimeout(t); undo(); };
-  }, [id, trying]);
+    return () => document.querySelector<HTMLElement>(`.card[data-project="${id}"]`)?.focus({ preventScroll: true });
+  }, [id]);
 
   const end = (_: unknown, info: PanInfo) => {
     if (info.offset.y > 140 || info.velocity.y > 700) close();
@@ -75,7 +63,7 @@ export default function Sheet({ id }: { id: string }) {
                 onPointerDown={e => { if (!trying) controls.start(e); }} style={{ touchAction: trying ? 'auto' : 'none' }}>
                 {trying && work.url ? (
                   <>
-                    <img srcSet={id === "leafers" ? "/clips/villa.webp 768w, /clips/villa-hd.webp 2048w" : undefined} sizes="(max-width:1120px) 100vw, 1120px" src={'/clips/' + work.clip + '.webp'} alt="" aria-hidden="true" className="sheet-poster" />
+                    <img {...poster(work)} alt="" aria-hidden="true" className="sheet-poster" />
                     <div ref={host} className={loaded ? 'embed ready' : 'embed'} />
                     {slow && !loaded && <a className="direct" href={work.url} target="_blank" rel="noopener">Open {work.name} ↗</a>}
                   </>
