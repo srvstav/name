@@ -37,10 +37,9 @@ export default function Sheet({ id }: { id: string }) {
 
   // Focus moves into the sheet and comes back to the card when it closes.
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>('.sheet__close')?.focus({ preventScroll: true });
-    return () => before?.focus?.({ preventScroll: true });
-  }, []);
+    return () => document.querySelector<HTMLElement>(`.card[data-project="${id}"]`)?.focus({ preventScroll: true });
+  }, [id]);
 
   const end = (_: unknown, info: PanInfo) => {
     if (info.offset.y > 140 || info.velocity.y > 700) close();

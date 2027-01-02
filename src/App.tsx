@@ -97,7 +97,8 @@ export default function App() {
     <Ctx.Provider value={site}>
       <LayoutGroup>
         <Island />
-        <motion.div className="page" style={{ scale, borderRadius: radius, transformOrigin: origin, filter: useTransform(dim, d => `brightness(${d})`) }}>
+        <motion.div className="page" inert={!!openId} style={{ scale, borderRadius: radius, transformOrigin: origin, filter: useTransform(dim, d => `brightness(${d})`) }}>
+          {/* inert above: behind an open sheet, Tab and screen readers must not reach the page. */}
           <Hero />
           <main>
             <Built />

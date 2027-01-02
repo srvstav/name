@@ -41,6 +41,20 @@ const tests = {
     assert.deepEqual(page.seen.slice(before).filter(u => !u.startsWith(origin) || /villa(-hd)?\.webp/.test(u)), []);
     assert.equal(await page.locator('.warm-frame').count(), 0);
   },
+  async 'an open sheet keeps the keyboard, and gives it back to its card'() {
+    const page = await visit();
+    await page.show('act');
+    await page.card('act').click();
+    await page.getByRole('dialog').waitFor();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => !!document.activeElement.closest('.page')), false, 'Tab reached the page behind the sheet');
+    }
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.project), 'act');
+    assert.equal(await page.locator('.page').evaluate(e => e.inert), false);
+  },
 };
 
 let failed = 0;
