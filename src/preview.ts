@@ -56,7 +56,7 @@ export function cancelHint() { clearTimeout(intent); clearTimeout(rest); }
 export function hint(work: Work, delay = 120, speculative = false) {
   if (speculative && (predicted || cached)) return;
   cancelHint();
-  if (!work.url || showing || document.hidden || economical() || cached?.id === work.id) return;
+  if (!work.url || showing || document.hidden || economical()) return;
   const origin = new URL(work.url, location.href).origin;
   if (origin !== location.origin && !origins.has(origin)) {
     origins.add(origin);
@@ -66,6 +66,7 @@ export function hint(work: Work, delay = 120, speculative = false) {
   }
   // A short rest, so a pointer passing over the row fetches nothing. The speculative guess keeps to the page itself.
   if (!speculative) rest = window.setTimeout(warmPoster, Math.min(delay, 80), work);
+  if (cached?.id === work.id) return; // its page is already prepared; the picture above may not be
   if (!('moveBefore' in Element.prototype) || document.readyState !== 'complete') return;
   intent = window.setTimeout(() => {
     if (document.hidden || showing || economical()) return;

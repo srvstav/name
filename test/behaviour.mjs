@@ -34,6 +34,19 @@ const tests = {
     const used = await page.locator('.sheet-poster').evaluate(e => e.currentSrc);
     assert(early.includes(used), `${used} was not fetched before the click`);
   },
+  async 'the picture is still fetched early after the page has guessed this project'() {
+    const page = await visit(() => {
+      Object.defineProperty(navigator, 'connection', { value: { saveData: false, effectiveType: '4g' } });
+      Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+    });
+    await page.show('leafers');
+    await page.mouse.move(2, 2);
+    await page.locator('.warm-frame').waitFor({ state: 'attached' });
+    const fetched = page.waitForRequest(/villa(-hd)?\.webp/, { timeout: 2000 }).then(() => true, () => false);
+    await page.card('leafers').hover();
+    assert(await fetched, 'the prepared page stopped the picture from being fetched');
+    assert.equal(await page.locator('.warm-frame').count(), 1);
+  },
   async 'Save-Data visitors fetch nothing early'() {
     const page = await visit(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } }));
     await page.show('eva');
