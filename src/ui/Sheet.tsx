@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useDragControls, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react';
-import { attach } from '../preview';
+import { attach, poster } from '../preview';
 import { works } from '../content';
 import { useSite } from '../App';
 import { spring } from '../motion';
@@ -64,7 +64,7 @@ export default function Sheet({ id }: { id: string }) {
                 onPointerDown={e => { if (!trying) controls.start(e); }} style={{ touchAction: trying ? 'auto' : 'none' }}>
                 {trying && work.url ? (
                   <>
-                    <img srcSet={id === "leafers" ? "/clips/villa.webp 768w, /clips/villa-hd.webp 2048w" : undefined} sizes="(max-width:1120px) 100vw, 1120px" src={'/clips/' + work.clip + '.webp'} alt="" aria-hidden="true" className="sheet-poster" />
+                    <img {...poster(work)} alt="" aria-hidden="true" className="sheet-poster" />
                     <div ref={host} className={loaded ? 'embed ready' : 'embed'} />
                     {slow && !loaded && <a className="direct" href={work.url} target="_blank" rel="noopener">Open {work.name} ↗</a>}
                   </>
