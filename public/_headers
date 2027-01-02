@@ -10,3 +10,19 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 /clips/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+# The gallery's data and fonts carry a content hash in their names too.
+/engineering-scale/d.*
+  Cache-Control: public, max-age=31536000, immutable
+/engineering-scale/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Every response. frame-ancestors is 'self', not 'none': the Engineering Scale sheet frames /engineering-scale/.
+# The microphone is for the island's voice input and for Say, which runs inside its sheet.
+/*
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self "https://clible.com")
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN

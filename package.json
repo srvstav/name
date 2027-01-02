@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --logLevel warn && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "node test/behaviour.mjs && node test/smoke.mjs",
+    "test": "node test/headers.mjs && node test/behaviour.mjs && node test/smoke.mjs",
     "deploy": "npm run build && npx -y wrangler@4 deploy"
   },
   "dependencies": {
