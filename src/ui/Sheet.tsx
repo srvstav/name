@@ -4,7 +4,6 @@ import { attach } from '../preview';
 import { works } from '../content';
 import { useSite } from '../App';
 import { spring } from '../motion';
-import { glassify } from '../liquid';
 
 // A card grows into this sheet. Pull it down (from the picture or the grabber) to put it back.
 // "Try it here" runs the real site inside the sheet, so you can use it without leaving.
@@ -42,16 +41,6 @@ export default function Sheet({ id }: { id: string }) {
     ref.current?.querySelector<HTMLElement>('.sheet__close')?.focus({ preventScroll: true });
     return () => before?.focus?.({ preventScroll: true });
   }, []);
-
-  // Liquid glass on the buttons that sit over the moving picture.
-  useEffect(() => {
-    let undo = () => {};
-    let alive = true;
-    const t = setTimeout(() => {
-      if (ref.current && !trying) glassify(ref.current, `#sheet-media-${id}`).then(u => { if (alive) undo = u; else u(); });
-    }, 650); // after the sheet has settled, so the snapshot is of the final layout
-    return () => { alive = false; clearTimeout(t); undo(); };
-  }, [id, trying]);
 
   const end = (_: unknown, info: PanInfo) => {
     if (info.offset.y > 140 || info.velocity.y > 700) close();
