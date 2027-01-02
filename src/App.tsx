@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform, animate } from 'motion/react';
 import { works } from './content';
 import { spring, reduced } from './motion';
@@ -22,7 +22,6 @@ type Site = {
   section: Section;
   setSection: (s: Section) => void;
   sheetDrag: ReturnType<typeof useMotionValue<number>>; // 0 = sheet fully open, 1 = dragged away
-  arrived: number; // ms timestamp of the visit
 };
 
 const Ctx = createContext<Site | null>(null);
@@ -47,7 +46,6 @@ export default function App() {
     } catch { /* private mode */ }
   }, []);
   const sheetDrag = useMotionValue(1);
-  const arrived = useRef(Date.now()).current;
 
   const open = useCallback((id: string) => {
     if (!works.some(w => w.id === id)) return;
@@ -84,8 +82,8 @@ export default function App() {
     if (openId) { close(); setTimeout(doGo, 420); } else doGo();
   }, [openId, close]);
 
-  const site = useMemo<Site>(() => ({ openId, open, close, seen, go, section, setSection, sheetDrag, arrived }),
-    [openId, open, close, seen, go, section, sheetDrag, arrived]);
+  const site = useMemo<Site>(() => ({ openId, open, close, seen, go, section, setSection, sheetDrag }),
+    [openId, open, close, seen, go, section, sheetDrag]);
 
   // iOS-style depth: the page shrinks back and rounds its corners while a sheet is up, and follows the finger
   // when the sheet is dragged down.
